@@ -1,0 +1,57 @@
+{% extends "layout.html" %}
+
+{% block title %}Gallery{% endblock %}
+
+{% block content %}
+
+<div class="gallery-container">
+
+    
+    <h1>Previous Uploads</h1>
+
+    <p class="gallery-description">
+        View images that have previously been assessed.
+    </p>
+
+    <div class="gallery">
+    
+        {% if images %}
+    
+        {% for image in images %}
+    
+        <a href="{{ url_for('result_page', result_id=image._id|string) }}" class="image-card">
+    
+            <img src="{{ url_for('get_image', image_id=image.image_id) }}" alt="{{ image.filename }}">
+    
+            <div class="image-info">
+    
+                <p>{{ image.filename }}</p>
+    
+                <p>Uploaded: {{ image.created_at }}</p>
+    
+                <p class="score">
+                    Quality Score: {{ image.assessment.quality_score }}%
+                </p>
+    
+                <p>
+                    {{ image.assessment.quality_label }}
+                </p>
+    
+            </div>
+    
+        </a>
+    
+        {% endfor %}
+    
+        {% else %}
+    
+        <p>No analyses yet.</p>
+    
+        {% endif %}
+    
+    </div>
+    
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "layout.html" %}
+
+{% block title %}Image Analysis{% endblock %}
+
+{% block content %}
+
+<div class="upload-container">
+
+    
+    <div class="upload-box">
+
+        <h1>Image Analysis</h1>
+
+        <p>Here’s the visual quality assessment for your image.</p>
+
+        <div class="result-layout">
+
+            <div class="result-image">
+                <img src="{{ url_for('get_image', image_id=image_id) }}" alt="Uploaded image">
+            </div>
+            
+            <div class="result-details">
+
+                <div class="result-summary">
+
+                    <h2>{{ assessment.quality_score }}/100</h2>
+
+                    <p>{{ assessment.quality_label }}</p>
+
+                </div>
+
+                {% if assessment.issues %}
+
+                <div class="issues">
+
+                    <h3>Detected Issues</h3>
+
+                    {% for issue in assessment.issues %}
+
+                    <div class="issue">
+
+                        <strong>{{ issue.type | title }}</strong>
+
+                        <span>{{ issue.severity | title }}</span>
+
+                        <small>
+                            Severity Score: {{ issue.severity_score }}
+                        </small>
+
+                        {% if issue.explanation %}
+                        <p>{{ issue.explanation }}</p>
+                        {% endif %}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                <div class="no-issues">
+                    <p>✓ No significant quality issues detected.</p>
+                </div>
+
+                {% endif %}
+
+                <div class="statistics">
+
+                    <h3>Image Statistics</h3>
+
+                    <div class="stat-grid">
+
+                        <div>
+                            <strong>Brightness</strong>
+                            <span>{{ image_statistics.brightness | round(2) }}</span>
+                        </div>
+
+                        <div>
+                            <strong>Contrast</strong>
+                            <span>{{ image_statistics.contrast | round(2) }}</span>
+                        </div>
+
+                        <div>
+                            <strong>Sharpness</strong>
+                            <span>{{ image_statistics.sharpness | round(2) }}</span>
+                        </div>
+
+                        <div>
+                            <strong>Dark Pixels</strong>
+                            <span>
+                                {{ (image_statistics.dark_pixel_ratio * 100) | round(2) }}%
+                            </span>
+                        </div>
+
+                        <div>
+                            <strong>Bright Pixels</strong>
+                            <span>
+                                {{ (image_statistics.bright_pixel_ratio * 100) | round(2) }}%
+                            </span>
+                        </div>
+
+                        <div>
+                            <strong>Saturation</strong>
+                            <span>{{ image_statistics.saturation | round(2) }}</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <br>
+
+        <a href="/upload" class="choose-btn">
+            Analyse Another Image
+        </a>
+
+        <a href="/gallery" class="choose-btn">
+            View Gallery
+        </a>
+
+    </div>
+    
+
+</div>
+
+{% endblock %}

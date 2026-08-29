@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+
+{% block title %}Upload Image{% endblock %}
+
+{% block content %}
+
+<div class="upload-container">
+
+    
+    <div class="upload-box">
+
+        <h1>Upload an Image</h1>
+
+        <p>Select an image to assess its visual quality.</p>
+
+        <form id="upload-form" enctype="multipart/form-data">
+
+            <input type="file" name="image" id="image" accept=".jpg,.jpeg,.png">
+
+            <label for="image" class="choose-btn">
+                Choose File
+            </label>
+
+            <span id="file-name">No file selected</span>
+
+            <div id="error-message" class="error-message"></div>
+
+            <button type="submit" id="upload-button">
+                Upload Image
+            </button>
+
+        </form>
+
+        <div id="loading" style="display: none;">
+            <p>Analysing image...</p>
+            <div class="loader"></div>
+        </div>
+
+    </div>
+    
+
+</div>
+
+<script>
+
+    const form = document.getElementById("upload-form");
+    const fileInput = document.getElementById("image");
+    const fileName = document.getElementById("file-name");
+    const errorMessage = document.getElementById("error-message");
+    const loading = document.getElementById("loading");
+    const uploadButton = document.getElementById("upload-button");
+
+    fileInput.addEventListener("change", function () {
+
+        if (this.files.length > 0) {
+            fileName.textContent = this.files[0].name;
+        } else {
+            fileName.textContent = "No file selected";
+        }
+
+    });
+
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        errorMessage.textContent = "";
+
+        if (!fileInput.files.length) {
+            errorMessage.textContent = "No file selected.";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("image", fileInput.files[0]);
+
+        uploadButton.disabled = true;
+        loading.style.display = "block";
+
+        try {
+
+            const response = await fetch("/api/analyse", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to analyse image.");
+            }
+
+            window.location.href = "/result/" + data.analysis_id;
+
+        } catch (error) {
+
+            errorMessage.textContent = error.message;
+
+            uploadButton.disabled = false;
+            loading.style.display = "none";
+        }
+
+    });
+
+</script>
+
+{% endblock %}
